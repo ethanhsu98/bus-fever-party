@@ -1,0 +1,18 @@
+{
+  "name": "Bus Fever Party!",
+  "short_name": "Bus Fever",
+  "description": "Fun casual color-matching bus sorting puzzle game",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4ade80",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
