@@ -1600,7 +1600,6 @@
         <p class="modal-sub">Open this parking bay for the rest of the level so more buses can wait.</p>
         <div class="btn-stack">
           <button id="btn-unlock-coins" class="modal-btn primary-gold" type="button">Unlock (50 Coins)</button>
-          <button id="btn-unlock-free" class="modal-btn primary-green" type="button">Free Unlock</button>
           <button id="btn-unlock-cancel" class="modal-btn neutral" type="button">Cancel</button>
         </div>
       </div>
@@ -3035,7 +3034,6 @@
 
       const modalUnlockBay = document.getElementById('modal-unlock-bay');
       const btnUnlockCoins = document.getElementById('btn-unlock-coins');
-      const btnUnlockFree = document.getElementById('btn-unlock-free');
       const btnUnlockCancel = document.getElementById('btn-unlock-cancel');
 
       const modalBuyBooster = document.getElementById('modal-buy-booster');
@@ -3898,8 +3896,11 @@
       function openUnlockBayModal(bayId) {
         state.pendingUnlockBayId = bayId;
         state.paused = true;
-        btnUnlockCoins.disabled = save.coins < 50;
-        btnUnlockCoins.textContent = save.coins >= 50 ? 'Unlock (50 Coins)' : `Need 50 Coins (${save.coins})`;
+        const canAfford = save.coins >= 50;
+        btnUnlockCoins.disabled = false;
+        btnUnlockCoins.classList.toggle('insufficient', !canAfford);
+        btnUnlockCoins.setAttribute('aria-disabled', canAfford ? 'false' : 'true');
+        btnUnlockCoins.textContent = canAfford ? 'Unlock (50 Coins)' : `Need 50 Coins (${save.coins})`;
         modalUnlockBay.classList.add('open');
         syncHUD();
       }
@@ -6231,8 +6232,15 @@
         const bay = state.bays.find(b => b.id === state.pendingUnlockBayId);
         if (bay && !bay.unlocked) {
           if (cost > 0) {
-            if (save.coins < cost) return;
-            save.coins -= cost;
+            if (save.coins < cost) {
+              sound.playBump();
+              showToast('Not enough coins');
+              btnUnlockCoins.classList.remove('buy-shake');
+              void btnUnlockCoins.offsetWidth;
+              btnUnlockCoins.classList.add('buy-shake');
+              return;
+            }
+            save.coins = Math.max(0, save.coins - cost);
             persistSave();
           }
           bay.unlocked = true;
@@ -6247,7 +6255,6 @@
       }
 
       btnUnlockCoins.addEventListener('click', () => { sound.unlock(); completeBayUnlock(50); });
-      btnUnlockFree.addEventListener('click', () => { sound.unlock(); completeBayUnlock(0); });
       btnUnlockCancel.addEventListener('click', () => {
         state.pendingUnlockBayId = null;
         state.paused = false;
