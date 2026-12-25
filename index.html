@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="description" content="Bus Fever Party! — Playable single-file HTML5 Canvas 2D puzzle demo combining Bus Parking Jam and Color Passenger Sort." />
-  <meta name="build" content="v7.2.0-production" />
+  <meta name="build" content="v7.3.0-title-cover" />
+  <meta property="og:title" content="Bus Fever Party!" />
+  <meta property="og:description" content="Park the buses, match the colors, and clear the crowd!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ethanhsu98.github.io/bus-fever-party/" />
+  <meta property="og:image" content="https://ethanhsu98.github.io/bus-fever-party/cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bus Fever Party!" />
+  <meta name="twitter:image" content="https://ethanhsu98.github.io/bus-fever-party/cover.jpg" />
   <title>Bus Fever Party!</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='20' rx='6' fill='%23f59e0b' stroke='%2392400e' stroke-width='2'/%3E%3Crect x='6' y='9' width='20' height='8' rx='2' fill='%23bae6fd'/%3E%3Ccircle cx='10' cy='25' r='3.5' fill='%231e293b'/%3E%3Ccircle cx='22' cy='25' r='3.5' fill='%231e293b'/%3E%3C/svg%3E" />
   <style>
@@ -1161,6 +1169,160 @@
       opacity: 0.6;
       cursor: not-allowed;
     }
+
+    /* Full-Screen Title Cover Overlay */
+    #title-cover {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.24) 0 120px, transparent 121px),
+        radial-gradient(circle at 82% 76%, rgba(255, 255, 255, 0.16) 0 140px, transparent 141px),
+        linear-gradient(180deg, #86dc78 0%, #68be5e 52%, #4e9d48 100%);
+      z-index: 900;
+      pointer-events: auto;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #title-cover.hiding {
+      opacity: 0;
+      transform: scale(1.035);
+      pointer-events: none;
+    }
+
+    #title-cover[hidden] {
+      display: none !important;
+    }
+
+    .title-cover-frame {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      overflow: hidden;
+      background: #68be5e;
+      box-shadow: 0 24px 68px rgba(15, 42, 18, 0.38);
+    }
+
+    @media (max-width: 430px) {
+      .title-cover-frame {
+        box-shadow: none;
+      }
+    }
+
+    .title-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .title-cover-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36%;
+      background: linear-gradient(180deg, rgba(15, 36, 20, 0) 0%, rgba(15, 36, 20, 0.28) 65%, rgba(15, 36, 20, 0.46) 100%);
+      pointer-events: none;
+    }
+
+    .title-cover-cta {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(48px, 10vh, 92px);
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    #btn-cover-play {
+      position: relative;
+      min-width: 212px;
+      height: 64px;
+      padding: 0 44px;
+      border-radius: 999px;
+      border: 3.5px solid #ffffff;
+      background: linear-gradient(180deg, #6ef08f 0%, #27c756 54%, #169c40 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 2.5px 0 #14532d, 0 4px 10px rgba(0, 0, 0, 0.28);
+      box-shadow:
+        0 7px 0 #146c31,
+        0 14px 28px rgba(15, 35, 18, 0.42),
+        inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow: hidden;
+      animation: coverPlayPulse 1.85s ease-in-out infinite;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+    }
+
+    /* Glossy top specular sheen */
+    #btn-cover-play::before {
+      content: '';
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 5px;
+      height: 40%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.08) 100%);
+      pointer-events: none;
+    }
+
+    #btn-cover-play:hover {
+      filter: brightness(1.06);
+    }
+
+    #btn-cover-play:active {
+      animation: none;
+      transform: translateY(4px) scale(0.96);
+      box-shadow:
+        0 3px 0 #146c31,
+        0 7px 16px rgba(15, 35, 18, 0.36),
+        inset 0 2px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    @keyframes coverPlayPulse {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.045) translateY(-3px); }
+    }
+
+    #cover-progress-pill {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(29, 46, 74, 0.86);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      color: #fef08a;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.45px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.32);
+      white-space: nowrap;
+    }
+
+    #cover-progress-pill[hidden] {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -1420,6 +1582,18 @@
       </div>
     </div>
   </main>
+
+  <!-- Full-Screen Title Cover Overlay -->
+  <div id="title-cover" role="dialog" aria-modal="true" aria-label="Bus Fever Party Title Screen">
+    <div class="title-cover-frame">
+      <img class="title-cover-img" src="./cover.jpg" alt="Bus Fever Party!" draggable="false" />
+      <div class="title-cover-scrim" aria-hidden="true"></div>
+      <div class="title-cover-cta">
+        <button id="btn-cover-play" type="button" aria-label="Play Bus Fever Party">PLAY</button>
+        <div id="cover-progress-pill" hidden>Level 1</div>
+      </div>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -2546,6 +2720,10 @@
           osc.start(now);
           osc.stop(now + dur + 0.02);
         }
+        playStartClick() {
+          this._tone(520, 780, 0.08, 'sine', 0.12);
+          this._tone(780, 1040, 0.09, 'triangle', 0.06, 0.04);
+        }
         playTapDrive() {
           this._tone(210, 420, 0.12, 'triangle', 0.11);
           this._tone(420, 560, 0.09, 'sine', 0.07, 0.04);
@@ -2726,6 +2904,10 @@
       const btnFbRetry = document.getElementById('btn-fb-retry');
       const btnFbCancel = document.getElementById('btn-fb-cancel');
       const btnFbSubmit = document.getElementById('btn-fb-submit');
+
+      const titleCover = document.getElementById('title-cover');
+      const btnCoverPlay = document.getElementById('btn-cover-play');
+      const coverProgressPill = document.getElementById('cover-progress-pill');
 
       // ============================================================
       // GAME STATE
@@ -6426,8 +6608,60 @@
         },
       };
 
-      // Boot at Level 1
-      loadLevel(0);
+      // ============================================================
+      // TITLE COVER OVERLAY CONTROLLER
+      // ============================================================
+      let titleCoverActive = Boolean(titleCover);
+      let titleCoverDismissTimer = null;
+
+      function syncCoverProgressPill() {
+        if (!coverProgressPill) return;
+        const levelNum = Math.max(1, save.highestUnlockedLevel);
+        if (levelNum > 1) {
+          coverProgressPill.textContent = `Level ${levelNum}`;
+          coverProgressPill.hidden = false;
+        } else {
+          coverProgressPill.hidden = true;
+        }
+      }
+
+      function dismissTitleCoverAndStart() {
+        if (!titleCoverActive) return;
+        titleCoverActive = false;
+        sound.unlock();
+        sound.playStartClick();
+
+        if (titleCover) {
+          titleCover.classList.add('hiding');
+          if (titleCoverDismissTimer) clearTimeout(titleCoverDismissTimer);
+          titleCoverDismissTimer = setTimeout(() => {
+            titleCover.hidden = true;
+            titleCoverDismissTimer = null;
+          }, 360);
+        }
+
+        const startIdx = Math.max(0, save.highestUnlockedLevel - 1);
+        loadLevel(startIdx);
+      }
+
+      if (btnCoverPlay) {
+        btnCoverPlay.addEventListener('click', dismissTitleCoverAndStart);
+      }
+
+      // Expose read-only title cover helper on inspection hook
+      window.__BUS_FEVER__.titleCover = {
+        isActive: () => titleCoverActive,
+        play: dismissTitleCoverAndStart,
+      };
+
+      // Boot at current/highest unlocked level paused behind the title cover
+      const initialLevelIdx = Math.max(0, save.highestUnlockedLevel - 1);
+      syncCoverProgressPill();
+      loadLevel(initialLevelIdx);
+      if (titleCoverActive) {
+        state.paused = true;
+        syncHUD();
+      }
       requestAnimationFrame(frame);
     })();
   </script>
