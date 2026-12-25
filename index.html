@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="description" content="Bus Fever Party! — Playable single-file HTML5 Canvas 2D puzzle demo combining Bus Parking Jam and Color Passenger Sort." />
-  <meta name="build" content="v7.5.0-ios-pwa-safearea" />
+  <meta name="build" content="v7.6.0-booster-shop" />
   <meta property="og:title" content="Bus Fever Party!" />
   <meta property="og:description" content="Park the buses, match the colors, and clear the crowd!" />
   <meta property="og:type" content="website" />
@@ -447,6 +447,92 @@
       border: 2px solid #ffffff;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
       text-shadow: none;
+    }
+
+    .pu-badge.price-pill {
+      gap: 2.5px;
+      padding: 0 6px 0 4px;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      color: #78350f;
+      font-size: 10.5px;
+      letter-spacing: -0.1px;
+      border-color: #ffffff;
+      box-shadow: 0 2px 5px rgba(146, 64, 14, 0.35);
+    }
+
+    .pu-badge.price-pill svg {
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* Compact Booster Purchase Modal */
+    #modal-buy-booster .modal-card {
+      max-width: 300px;
+      padding: 20px 18px 16px;
+    }
+
+    .buy-booster-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 32, 62, 0.18);
+    }
+
+    .buy-booster-icon.arrange {
+      background: linear-gradient(180deg, var(--teal-1) 0%, var(--teal-2) 100%);
+    }
+
+    .buy-booster-icon.shuffle {
+      background: linear-gradient(180deg, var(--violet-1) 0%, var(--violet-2) 100%);
+    }
+
+    .buy-booster-balance {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      margin: -2px 0 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+      border: 1.5px solid #d97706;
+      color: #78350f;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    #buy-booster-hint {
+      min-height: 18px;
+      margin: -4px 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #dc2626;
+    }
+
+    .modal-btn.insufficient {
+      opacity: 0.52;
+      filter: grayscale(0.45);
+      cursor: not-allowed;
+    }
+
+    .modal-btn.insufficient:active {
+      transform: none;
+    }
+
+    @keyframes buyShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .buy-shake {
+      animation: buyShake 0.34s ease;
     }
 
     /* Modals */
@@ -1520,6 +1606,28 @@
       </div>
     </div>
 
+    <!-- Buy Booster Modal -->
+    <div id="modal-buy-booster" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="buy-booster-title">
+      <div class="modal-card">
+        <div id="buy-booster-icon" class="buy-booster-icon arrange" aria-hidden="true"></div>
+        <h2 id="buy-booster-title" class="modal-title">Arrange</h2>
+        <p id="buy-booster-desc" class="modal-sub">Get +1 Arrange charge to reorder buses into matching spots.</p>
+        <div class="buy-booster-balance" aria-label="Current Coin Balance">
+          <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="9" fill="#f59e0b" stroke="#92400e" stroke-width="1.5" />
+            <circle cx="10" cy="10" r="6" fill="#fde047" />
+            <path d="M10 6.2v7.6M7.8 8.3c0-1 1-1.6 2.2-1.6s2.1.6 2.1 1.4-1 1.3-2.1 1.5c-1.2.2-2.2.8-2.2 1.7s1 1.5 2.2 1.5 2.2-.6 2.2-1.5" stroke="#b45309" stroke-width="1.4" stroke-linecap="round" fill="none" />
+          </svg>
+          <span id="buy-booster-coins">100</span>
+        </div>
+        <div id="buy-booster-hint" role="alert" aria-live="polite"></div>
+        <div class="btn-stack">
+          <button id="btn-buy-booster-confirm" class="modal-btn primary-gold" type="button">Buy (100)</button>
+          <button id="btn-buy-booster-cancel" class="modal-btn neutral" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Pause & Level Select Modal -->
     <div id="modal-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title">
       <div class="modal-card">
@@ -1642,6 +1750,11 @@
         provider: 'web3forms', // 'formspree' | 'web3forms' | 'mailto'
         endpoint: '4dfdb7c2-eb4d-45d9-baf6-8a7ba89bf350', // paste Formspree URL or Web3Forms access key here
         fallbackEmail: 'ethanhsu98@gmail.com', // optional email for mailto fallback
+      };
+
+      const BOOSTER_CONFIG = {
+        arrange: { price: 100, label: 'Arrange', desc: 'Get +1 Arrange charge to reorder buses into matching spots.' },
+        shuffle: { price: 80, label: 'Shuffle', desc: 'Get +1 Shuffle charge to mix up vehicle colors.' },
       };
 
       const W = 390;
@@ -2801,6 +2914,11 @@
             this._tone(n, n, 0.14, 'sine', 0.1, idx * 0.055);
           });
         }
+        playPurchase() {
+          [660, 880, 1320].forEach((n, idx) => {
+            this._tone(n, n * 1.02, 0.13, 'sine', 0.09, idx * 0.05);
+          });
+        }
         playWin() {
           const notes = [523, 659, 784, 1046, 784, 1046];
           const times = [0, 0.09, 0.18, 0.28, 0.42, 0.52];
@@ -2832,6 +2950,7 @@
         coins: 100,
         muted: false,
         bay4UnlockedPermanent: false,
+        powerups: { arrange: 2, shuffle: 2 },
       };
       let completedTutorialLevels = [];
       try {
@@ -2844,6 +2963,12 @@
             save.coins = typeof parsed.coins === 'number' && parsed.coins >= 0 ? parsed.coins : 100;
             save.muted = Boolean(parsed.muted);
             save.bay4UnlockedPermanent = Boolean(parsed.bay4UnlockedPermanent);
+            if (parsed.powerups && typeof parsed.powerups === 'object') {
+              const a = Number(parsed.powerups.arrange);
+              const s = Number(parsed.powerups.shuffle);
+              save.powerups.arrange = Number.isFinite(a) && a >= 0 ? Math.floor(a) : 2;
+              save.powerups.shuffle = Number.isFinite(s) && s >= 0 ? Math.floor(s) : 2;
+            }
           }
         }
         const rawTut = localStorage.getItem(TUTORIAL_STORAGE_KEY);
@@ -2913,6 +3038,15 @@
       const btnUnlockFree = document.getElementById('btn-unlock-free');
       const btnUnlockCancel = document.getElementById('btn-unlock-cancel');
 
+      const modalBuyBooster = document.getElementById('modal-buy-booster');
+      const buyBoosterIcon = document.getElementById('buy-booster-icon');
+      const buyBoosterTitle = document.getElementById('buy-booster-title');
+      const buyBoosterDesc = document.getElementById('buy-booster-desc');
+      const buyBoosterCoins = document.getElementById('buy-booster-coins');
+      const buyBoosterHint = document.getElementById('buy-booster-hint');
+      const btnBuyBoosterConfirm = document.getElementById('btn-buy-booster-confirm');
+      const btnBuyBoosterCancel = document.getElementById('btn-buy-booster-cancel');
+
       const modalPause = document.getElementById('modal-pause');
       const btnResume = document.getElementById('btn-resume');
       const btnPauseRestart = document.getElementById('btn-pause-restart');
@@ -2962,11 +3096,13 @@
         queue: [],          // [{ id, color, visualS, wobbleSeed }]
         inFlight: [],       // passengers running from exit to bus
         particles: [],      // dust, sparkles, stars, confetti
-        powerups: { vip: 2, arrange: 2, shuffle: 2 },
+        powerups: { vip: 2, arrange: save.powerups.arrange, shuffle: save.powerups.shuffle },
         vipMode: false,
         paused: false,
         status: 'playing',  // 'playing' | 'won' | 'gameover'
         pendingUnlockBayId: null,
+        pendingBuyBooster: null,
+        buyBoosterLock: false,
         boardCooldown: 0,
         boardCombo: 0,
         boardComboTimer: 0,
@@ -3345,11 +3481,17 @@
 
         state.inFlight = [];
         state.particles = [];
-        state.powerups = { vip: 2, arrange: 2, shuffle: 2 };
+        state.powerups = {
+          vip: 2,
+          arrange: save.powerups.arrange,
+          shuffle: save.powerups.shuffle,
+        };
         state.vipMode = false;
         state.paused = false;
         state.status = 'playing';
         state.pendingUnlockBayId = null;
+        state.pendingBuyBooster = null;
+        state.buyBoosterLock = false;
         state.boardCooldown = 0;
         state.boardCombo = 0;
         state.boardComboTimer = 0;
@@ -3614,7 +3756,24 @@
       // HUD & MODALS
       // ============================================================
       function closeAllModals() {
-        [modalWin, modalGameOver, modalUnlockBay, modalPause, modalFeedback].forEach(m => m && m.classList.remove('open'));
+        [modalWin, modalGameOver, modalUnlockBay, modalBuyBooster, modalPause, modalFeedback].forEach(m => m && m.classList.remove('open'));
+      }
+
+      const MINI_COIN_SVG = '<svg width="11" height="11" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f59e0b" stroke="#92400e" stroke-width="1.6"/><circle cx="10" cy="10" r="5.8" fill="#fde047"/></svg>';
+
+      function syncBoosterBadge(badgeEl, btnEl, key, count, active, canTriggerWhenOwned) {
+        const cfg = BOOSTER_CONFIG[key];
+        if (count > 0) {
+          badgeEl.classList.remove('price-pill');
+          badgeEl.textContent = String(count);
+          btnEl.disabled = !active || !canTriggerWhenOwned;
+          btnEl.setAttribute('aria-label', `${cfg.label} (${count} left)`);
+        } else {
+          badgeEl.classList.add('price-pill');
+          badgeEl.innerHTML = `${MINI_COIN_SVG}<span>${cfg.price}</span>`;
+          btnEl.disabled = !active;
+          btnEl.setAttribute('aria-label', `Buy ${cfg.label} for ${cfg.price} coins`);
+        }
       }
 
       function showToast(text, duration = 1.7) {
@@ -3654,8 +3813,6 @@
         iconSoundOff.style.display = sound.muted ? '' : 'none';
 
         badgeVip.textContent = VIP_COMING_SOON ? 'SOON' : String(state.powerups.vip);
-        badgeArrange.textContent = String(state.powerups.arrange);
-        badgeShuffle.textContent = String(state.powerups.shuffle);
 
         const active = state.status === 'playing' && !state.paused;
         if (VIP_COMING_SOON) {
@@ -3667,8 +3824,8 @@
           btnVip.classList.remove('locked');
           btnVip.classList.toggle('armed', state.vipMode);
         }
-        btnArrange.disabled = !active || state.powerups.arrange <= 0 || state.queue.length < 2;
-        btnShuffle.disabled = !active || state.powerups.shuffle <= 0 || !state.buses.some(b => b.state === 'lot');
+        syncBoosterBadge(badgeArrange, btnArrange, 'arrange', state.powerups.arrange, active, state.queue.length >= 2);
+        syncBoosterBadge(badgeShuffle, btnShuffle, 'shuffle', state.powerups.shuffle, active, state.buses.some(b => b.state === 'lot'));
 
         syncBanner();
         syncTutorialUI();
@@ -3745,6 +3902,81 @@
         btnUnlockCoins.textContent = save.coins >= 50 ? 'Unlock (50 Coins)' : `Need 50 Coins (${save.coins})`;
         modalUnlockBay.classList.add('open');
         syncHUD();
+      }
+
+      const BOOSTER_ICONS = {
+        arrange: '<svg width="30" height="28" viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3" fill="#ffffff" stroke="none" /><circle cx="8" cy="17" r="3" fill="#fde047" stroke="none" /><path d="M15 7h8M20 4l3 3-3 3" /><path d="M23 17h-8M18 14l-3 3 3 3" /></svg>',
+        shuffle: '<svg width="30" height="28" viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5c4 0 5 10 9 10h7" /><path d="M3 17h5c2 0 3.2-2.2 4.3-4.6" /><path d="M15.4 8.7C16.5 7.5 17.7 7 19 7h5" /><path d="M21 4l3 3-3 3" /><path d="M21 14l3 3-3 3" /></svg>',
+      };
+
+      function openBuyBoosterModal(key) {
+        const cfg = BOOSTER_CONFIG[key];
+        if (!cfg) return;
+        if (state.status !== 'playing' || state.paused) return;
+        // Ignore during strict tutorial step 1
+        if (tutorial.active && tutorial.stepIndex === 0) return;
+
+        state.pendingBuyBooster = key;
+        state.buyBoosterLock = false;
+        state.vipMode = false;
+        state.paused = true;
+
+        buyBoosterIcon.className = `buy-booster-icon ${key}`;
+        buyBoosterIcon.innerHTML = BOOSTER_ICONS[key] || '';
+        buyBoosterTitle.textContent = `+1 ${cfg.label}`;
+        buyBoosterDesc.textContent = cfg.desc;
+        buyBoosterCoins.textContent = String(save.coins);
+
+        const canAfford = save.coins >= cfg.price;
+        btnBuyBoosterConfirm.textContent = `Buy (${cfg.price})`;
+        btnBuyBoosterConfirm.classList.toggle('insufficient', !canAfford);
+        btnBuyBoosterConfirm.setAttribute('aria-disabled', canAfford ? 'false' : 'true');
+        btnBuyBoosterConfirm.classList.remove('buy-shake');
+        buyBoosterHint.textContent = canAfford ? '' : 'Not enough coins';
+
+        modalBuyBooster.classList.add('open');
+        syncHUD();
+      }
+
+      function closeBuyBoosterModal() {
+        state.pendingBuyBooster = null;
+        state.buyBoosterLock = false;
+        modalBuyBooster.classList.remove('open');
+        if (state.status === 'playing') {
+          state.paused = false;
+        }
+        syncHUD();
+      }
+
+      function triggerInsufficientBoosterShake() {
+        buyBoosterHint.textContent = 'Not enough coins';
+        btnBuyBoosterConfirm.classList.remove('buy-shake');
+        void btnBuyBoosterConfirm.offsetWidth;
+        btnBuyBoosterConfirm.classList.add('buy-shake');
+        sound.playBump();
+      }
+
+      function confirmBuyBooster() {
+        const key = state.pendingBuyBooster;
+        const cfg = key ? BOOSTER_CONFIG[key] : null;
+        if (!cfg || state.buyBoosterLock) return;
+
+        if (save.coins < cfg.price) {
+          triggerInsufficientBoosterShake();
+          return;
+        }
+
+        // Guard against double-taps
+        state.buyBoosterLock = true;
+        save.coins = Math.max(0, save.coins - cfg.price);
+        const nextCount = (Number(save.powerups[key]) || 0) + 1;
+        save.powerups[key] = nextCount;
+        state.powerups[key] = nextCount;
+        persistSave();
+
+        sound.playPurchase();
+        showToast(`+1 ${cfg.label}!`);
+        closeBuyBoosterModal();
       }
 
       // ============================================================
@@ -4080,7 +4312,9 @@
           }
         }
         state.queue = arranged;
-        state.powerups.arrange--;
+        state.powerups.arrange = Math.max(0, state.powerups.arrange - 1);
+        save.powerups.arrange = state.powerups.arrange;
+        persistSave();
         state.frontWaitTimer = 0;
         state.irritatedSoundPlayed = false;
         state.gameOverGrace = 0;
@@ -4246,7 +4480,9 @@
           }
         });
 
-        state.powerups.shuffle--;
+        state.powerups.shuffle = Math.max(0, state.powerups.shuffle - 1);
+        save.powerups.shuffle = state.powerups.shuffle;
+        persistSave();
         state.vipMode = false;
         sound.playPowerup();
         showToast('Lot Shuffled!');
@@ -5923,12 +6159,38 @@
 
       btnArrange.addEventListener('click', () => {
         sound.unlock();
+        if (state.status !== 'playing' || state.paused) return;
+        if (state.powerups.arrange <= 0) {
+          openBuyBoosterModal('arrange');
+          return;
+        }
         runArrange();
       });
 
       btnShuffle.addEventListener('click', () => {
         sound.unlock();
+        if (state.status !== 'playing' || state.paused) return;
+        if (state.powerups.shuffle <= 0) {
+          openBuyBoosterModal('shuffle');
+          return;
+        }
         runShuffle();
+      });
+
+      btnBuyBoosterConfirm.addEventListener('click', () => {
+        sound.unlock();
+        confirmBuyBooster();
+      });
+
+      btnBuyBoosterCancel.addEventListener('click', () => {
+        sound.unlock();
+        closeBuyBoosterModal();
+      });
+
+      modalBuyBooster.addEventListener('click', (e) => {
+        if (e.target === modalBuyBooster) {
+          closeBuyBoosterModal();
+        }
       });
 
       btnNextLevel.addEventListener('click', () => {
@@ -6513,6 +6775,8 @@
         if (e.key === 'Escape') {
           if (feedbackState.open) {
             closeFeedbackModal(false);
+          } else if (state.pendingBuyBooster) {
+            closeBuyBoosterModal();
           } else if (state.vipMode) {
             state.vipMode = false;
             syncHUD();
